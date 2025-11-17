@@ -1,10 +1,8 @@
-# JSON to TOON Converter
+# JSON TO TOON
 
 ## Overview
 
-A web-based utility tool for converting JSON data to TOON format, designed to reduce LLM token usage by 30-60%. This is a tool-first application that prioritizes functionality and clarity over marketing elements. The converter operates entirely client-side for security and privacy, with no server-side data processing.
-
-The application features a dual-pane converter interface with real-time token counting, sample templates for quick testing, and utility functions for copying and downloading converted output.
+JSON TO TOON is a Next.js-based web application that converts JSON data to TOON (Token-Oriented Object Notation) format. The primary purpose is to reduce LLM token usage by 30-60%, helping developers and AI practitioners cut API costs when working with GPT-4, Claude, Gemini, and other large language models. All conversion happens client-side in the browser, ensuring complete user privacy with no server-side data processing.
 
 ## User Preferences
 
@@ -14,142 +12,120 @@ Preferred communication style: Simple, everyday language.
 
 ### Frontend Architecture
 
-**Framework**: React 18+ with TypeScript, built using Vite for fast development and optimized production builds.
+**Framework**: Next.js 14 with App Router
+- Uses React Server Components for static pages (About, FAQ, Privacy, Terms, Contact)
+- Client components for interactive features (DataConverter, Header with mobile menu)
+- TypeScript for type safety throughout the application
+- File-based routing in `/app` directory
 
-**Routing**: Uses Wouter for lightweight client-side routing. The application is primarily single-page with a home converter view and a 404 fallback.
-
-**UI Component System**: Built on shadcn/ui (New York style variant) with Radix UI primitives for accessible, unstyled components. Uses Tailwind CSS for styling with a custom design system emphasizing clean utility aesthetics inspired by modern developer tools (Linear, Vercel, Stripe).
-
-**State Management**: React hooks and context for local state. TanStack Query (React Query) configured for potential future API integration, though currently the app operates entirely client-side.
-
-**Design System**:
-- Typography: Inter/DM Sans for UI, JetBrains Mono/Fira Code for code display
-- Spacing: Consistent Tailwind units (3, 4, 6, 8, 12, 16, 20)
-- Theme: Light/dark mode support with CSS variables for colors
-- Components: Focused on form elements (textarea, select, button), cards, accordions, and utility UI
-
-**Key Features**:
-- Dual-pane JSON to TOON converter with side-by-side layout on desktop, stacked on mobile
-- Real-time token counting for both input and output
-- Sample data templates (simple object, array of objects, nested structures)
-- Copy to clipboard and download as text file functionality
-- Error handling with user-friendly error messages
+**Styling Approach**
+- Tailwind CSS for utility-first styling
+- Custom color palette defined in `tailwind.config.ts` with primary blue theme (50-900 shades)
+- Custom animations for fade-in effects
 - Responsive design with mobile-first approach
+- Sticky header with hamburger menu for mobile devices
+
+**UI Components**
+- Header: Sticky navigation with responsive mobile menu
+- Footer: Multi-column layout with site links and social media
+- DataConverter: Main conversion tool with real-time token counting
+- Uses React Icons (FaIcons) for consistent iconography throughout
+
+**State Management**
+- Local component state using React hooks (useState, useEffect)
+- No global state management needed due to simple client-side architecture
+- Form state managed locally in contact page
 
 ### Core Conversion Logic
 
-**Token Counter** (`client/src/lib/token-counter.ts`): Custom implementation that estimates token count by analyzing characters, words, and numbers. Provides approximate token counts for comparing JSON vs TOON efficiency.
+**TOON Format Conversion** (`utils/toonConverter.ts`)
+- Bidirectional conversion between JSON and TOON format
+- Key algorithm: Detects uniform arrays of objects and compresses them by extracting common keys
+- Handles nested structures, primitive arrays, and edge cases
+- Reduces redundant JSON syntax (brackets, quotes, repeated keys)
 
-**TOON Converter** (`client/src/lib/toon-converter.ts`): 
-- Converts JSON to TOON format with configurable delimiters (comma, tab, pipe)
-- Handles string escaping and quote requirements intelligently
-- Special handling for uniform arrays (arrays of objects with identical keys)
-- Preserves data types (null, boolean, number, string)
-- Configurable indentation
+**Token Counting** (`utils/tokenCounter.ts`)
+- Uses `gpt-tokenizer` library to count tokens accurately
+- Real-time token calculation as user types
+- Calculates percentage reduction between input and output
+- Provides immediate feedback on compression efficiency
 
-### Backend Architecture
+**Processing Model**
+- 100% client-side JavaScript execution
+- No backend API calls for conversion
+- No data leaves the user's browser
+- Privacy-first architecture
 
-**Server Framework**: Express.js with TypeScript running on Node.js
+### Pages and Routing
 
-**Current Implementation**: Minimal backend setup with placeholder routes. The server primarily serves the static frontend build and provides infrastructure for potential future features.
+**Static Marketing Pages**
+- `/` - Homepage with hero section and embedded converter
+- `/about` - Company mission and TOON format explanation
+- `/faq` - Accordion-style frequently asked questions
+- `/contact` - Contact form (client-side only, no backend submission)
+- `/privacy` - Privacy policy emphasizing client-side processing
+- `/terms` - Terms and conditions
 
-**Session Management**: Infrastructure includes connect-pg-simple for PostgreSQL session storage (currently unused as app has no authentication)
+**SEO Optimization**
+- Metadata exports in each page for title, description, keywords
+- OpenGraph tags for social media sharing
+- Twitter card metadata
+- Semantic HTML structure
 
-**Storage Layer**: In-memory storage implementation (`MemStorage`) with interface-based design allowing easy swap to database-backed storage. Currently includes user CRUD operations as scaffolding.
+### Design Patterns
 
-**Development Setup**: 
-- Vite dev server integration for HMR in development
-- Source mapping support for debugging
-- Logging middleware for API requests
-- Raw body parsing for potential webhook support
+**Component Composition**
+- Functional components with TypeScript interfaces
+- Shared layout component (`app/layout.tsx`) wraps all pages
+- Reusable Header and Footer components
+- Single-responsibility principle for utility functions
 
-### Styling Architecture
+**Error Handling**
+- Try-catch blocks in conversion functions
+- User-friendly error messages displayed in UI
+- Validation for JSON input before conversion
+- Graceful degradation for token counting failures
 
-**Tailwind Configuration**: Custom theme extending base Tailwind with:
-- Custom border radius values (9px, 6px, 3px)
-- HSL-based color system with CSS variables for theming
-- Separate light/dark mode color definitions
-- Custom font family variables
-- Shadow and elevation utilities
-
-**CSS Variables Strategy**: All colors defined as HSL values in CSS variables, enabling runtime theme switching without rebuilding. Variables cover:
-- Base colors (background, foreground, border)
-- Component colors (card, popover, primary, secondary, muted, accent)
-- State colors (destructive)
-- Theme-specific variants for light/dark modes
-
-**Component Patterns**:
-- "New York" variant of shadcn/ui (more refined, subtle borders)
-- Consistent use of `cn()` utility for class merging
-- Elevation system using subtle shadows and borders
-- Hover and active states with elevation changes
+**Performance Optimizations**
+- Static generation for marketing pages
+- Client-side hydration for interactive components
+- Minimal JavaScript bundle with tree-shaking
+- Lazy loading not implemented but recommended for future
 
 ## External Dependencies
 
-### Core Framework Dependencies
+### Core Framework
+- **Next.js 14.2.0**: React framework with App Router, Server Components, and automatic code splitting
+- **React 18.3.0** & **React DOM 18.3.0**: UI library for component-based architecture
 
-- **React & React DOM** (18+): Frontend framework
-- **Vite**: Build tool and dev server
-- **TypeScript**: Type safety across the stack
-- **Express**: Backend server framework
-- **Wouter**: Lightweight routing library
+### Styling
+- **Tailwind CSS 3.4.1**: Utility-first CSS framework
+- **PostCSS 8.4.33**: CSS processing with Autoprefixer 10.4.17
+- **Inter font**: Via Next.js Google Fonts integration
 
-### UI Component Libraries
+### UI & Interaction
+- **React Icons 5.0.0**: Icon library (using Font Awesome icons)
+- **Framer Motion 11.0.0**: Animation library (imported but minimal usage in current implementation)
 
-- **Radix UI**: Comprehensive suite of unstyled, accessible component primitives
-  - Dialog, Dropdown, Select, Accordion, Tabs, Toast, Tooltip, and many more
-  - All components used via `@radix-ui/react-*` packages
-- **shadcn/ui**: Component patterns and styling conventions built on Radix
-- **class-variance-authority**: Type-safe variant styling
-- **cmdk**: Command palette component
-- **embla-carousel-react**: Carousel functionality
-
-### Styling & Utilities
-
-- **Tailwind CSS**: Utility-first CSS framework
-- **tailwindcss-animate**: Animation utilities
-- **clsx & tailwind-merge**: Class name utilities
-- **lucide-react**: Icon library
-
-### Form Handling
-
-- **React Hook Form**: Form state management
-- **@hookform/resolvers**: Form validation resolvers
-- **Zod**: Schema validation
-
-### State Management & Data Fetching
-
-- **TanStack Query** (@tanstack/react-query): Server state management (configured but not actively used)
-
-### Database & ORM
-
-- **Drizzle ORM**: TypeScript ORM configured for PostgreSQL
-- **@neondatabase/serverless**: Serverless PostgreSQL driver
-- **drizzle-zod**: Zod schema generation from Drizzle schemas
-- **connect-pg-simple**: PostgreSQL session store for Express
-
-**Note**: Database infrastructure is configured but not currently used. The application operates entirely client-side with no data persistence.
+### Token Processing
+- **gpt-tokenizer 2.1.1**: Accurate GPT token counting using OpenAI's tokenization algorithm
 
 ### Development Tools
+- **TypeScript 5.3.3**: Type checking and enhanced developer experience
+- **ESNext/ES2020**: Modern JavaScript features
 
-- **@replit/vite-plugin-runtime-error-modal**: Runtime error display in development
-- **@replit/vite-plugin-cartographer**: Code navigation
-- **@replit/vite-plugin-dev-banner**: Development environment indicator
-- **esbuild**: JavaScript bundler for server code
-- **tsx**: TypeScript execution for development
+### Runtime Environment
+- **Node.js 20+**: Required for development and build process
+- Custom dev server configuration: Runs on port 5000, binds to 0.0.0.0 for network access
 
-### Google Fonts (CDN)
+### No Backend Services
+- No database (Drizzle, Postgres, or otherwise)
+- No authentication system
+- No API routes or serverless functions
+- No external API integrations
+- No analytics or tracking services mentioned in code
 
-- Inter / DM Sans: Primary UI font
-- JetBrains Mono / Fira Code: Monospace for code/JSON display
-- Geist Mono, Architects Daughter: Additional font options
-
-### Future Considerations
-
-The backend infrastructure (Express, Drizzle, PostgreSQL session storage) suggests potential future features such as:
-- User accounts and authentication
-- Saving conversion history
-- Sharing converted outputs
-- API endpoints for programmatic conversion
-
-Currently, all conversion happens client-side with no server communication beyond serving static assets.
+### Build & Deployment
+- Next.js build system with automatic static optimization
+- No specific deployment platform configured
+- Environment agnostic - can deploy to Vercel, Netlify, or any Node.js host
